@@ -1518,23 +1518,35 @@
             return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`;
         }
 
-        async function updatePrayerTimes() {
-            const city = document.getElementById('citySelect').value;
-            [fajrTimeEl, sunriseTimeEl, dhuhrTimeEl, asrTimeEl, maghribTimeEl, ishaTimeEl]
-                .forEach(el => el.textContent = '⟳');
-            
-            const times = await fetchPrayerTimes(city);
-            
-            fajrTimeEl.textContent = times.fajr;
-            sunriseTimeEl.textContent = times.sunrise;
-            dhuhrTimeEl.textContent = times.dhuhr;
-            asrTimeEl.textContent = times.asr;
-            maghribTimeEl.textContent = times.maghrib;
-            ishaTimeEl.textContent = times.isha;
-
-            highlightCurrentPrayer(times);
-            localStorage.setItem('selectedCity', city);
-        }
+		async function updatePrayerTimes() {
+			const city = document.getElementById('citySelect').value;
+    
+			// Show loading state
+			const prayerElements = [fajrTimeEl, sunriseTimeEl, dhuhrTimeEl, asrTimeEl, maghribTimeEl, ishaTimeEl];
+			prayerElements.forEach(el => el.textContent = '⟳');
+    
+			const times = await fetchPrayerTimes(city);
+    
+			// Update display
+			fajrTimeEl.textContent = times.fajr;
+			sunriseTimeEl.textContent = times.sunrise;
+			dhuhrTimeEl.textContent = times.dhuhr;
+			asrTimeEl.textContent = times.asr;
+			maghribTimeEl.textContent = times.maghrib;
+			ishaTimeEl.textContent = times.isha;
+    
+			// Optional: Show timezone/DST indicator
+			if (times.timezone) {
+				const isDST = times.timezone.includes('Daylight') || times.timezone.includes('Summer');
+				if (isDST) {
+					// You could add a small DST indicator in the UI
+					console.log('DST is active');
+				}
+			}
+    
+			highlightCurrentPrayer(times);
+			localStorage.setItem('selectedCity', city);
+		}
 
         function highlightCurrentPrayer(times) {
             const now = new Date();
